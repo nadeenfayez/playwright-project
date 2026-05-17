@@ -1,8 +1,16 @@
 const { chromium } = require('playwright');
+const path = require('path');
 
 
 const BASE_URL = 'https://www.wikipedia.org/';
 const SEARCH_TERM = 'nabaw';
+
+
+const videoPath = path.join(__dirname, '../../artifacts/videos');
+
+const screenshotPath = path.join(__dirname, '../../artifacts/screenshots/wiki_screen.png');
+
+const pdfPath = path.join(__dirname, '../../artifacts/pdfs/page.pdf');
 
 
 (async () => {
@@ -17,7 +25,7 @@ const SEARCH_TERM = 'nabaw';
         });
 
         context = await browser.newContext({
-            recordVideo: { 'dir': '../../artifacts/videos' }
+            recordVideo: { 'dir': videoPath }
         });
 
         const page = await context.newPage();
@@ -35,15 +43,16 @@ const SEARCH_TERM = 'nabaw';
         await page.getByRole('link', { name: 'Feminist movement', exact: true }).click();
         await page.waitForURL(/Feminist_movement/);
 
-        await page.screenshot({ path: '../../artifacts/screenshots/wiki_screen.png' });
+        await page.screenshot({ path: screenshotPath });
 
-        await page.pdf({ path: '../../artifacts/pdfs/page.pdf', format: 'A4' });
+        await page.pdf({ path: pdfPath, format: 'A4' });
     }
     catch (err) {
         console.error(err);
     }
     finally {
-        await context.close();
-        await browser.close();
+        if (context) await context.close();
+
+        if (browser) await browser.close();
     }
 })();
